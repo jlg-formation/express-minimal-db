@@ -1,6 +1,6 @@
 (() => {
   /** @typedef {{ id: string, name: string, price: number, qty: number }} Article */
-  /** @typedef {{ isAuthenticated: boolean, activeTab: "login" | "register" | "logout", articles: Article[] | null }} State */
+  /** @typedef {{ isAuthenticated: boolean, activeTab: "login" | "register" | "logout", articles: Article[] | null, selectedArticleIds: Set<string> }} State */
 
   /** @param {string} id */
   const getInputValue = (id) => {
@@ -33,12 +33,21 @@
 
   const articlesMessage = document.getElementById("articlesMessage");
   const articlesList = document.getElementById("articlesList");
+  const articlesActions = document.getElementById("articlesActions");
+  const deleteSelectedArticlesButton = document.getElementById(
+    "deleteSelectedArticlesButton"
+  );
+  const articlesSelectedCount = document.getElementById(
+    "articlesSelectedCount"
+  );
+  const createArticleForm = document.getElementById("createArticleForm");
 
   /** @type {State} */
   const state = {
     isAuthenticated: false,
     activeTab: "login",
     articles: null,
+    selectedArticleIds: new Set(),
   };
 
   /** @param {Partial<State>} updates */
@@ -91,16 +100,24 @@
 
     setHidden(articlesMessage, showLogoutOnly);
     setHidden(articlesList, !showLogoutOnly);
+    setHidden(articlesActions, !showLogoutOnly);
+    setHidden(createArticleForm, !showLogoutOnly);
+
+    if (articlesSelectedCount) {
+      const count = state.selectedArticleIds.size;
+      articlesSelectedCount.textContent =
+        count > 0 ? `${count} sélectionné${count > 1 ? "s" : ""}` : "";
+    }
 
     if (showLogoutOnly) {
-      renderArticles(state.articles);
+      renderArticles(state.articles, state.selectedArticleIds);
     } else {
-      renderArticles(null);
+      renderArticles(null, state.selectedArticleIds);
     }
   };
 
-  /** @param {Article[] | null} articles */
-  const renderArticles = (articles) => {
+  /** @param {Article[] | null} articles @param {Set<string>} selectedIds */
+  const renderArticles = (articles, selectedIds) => {
     if (!articlesList) return;
 
     articlesList.innerHTML = "";
@@ -149,6 +166,25 @@
         article && typeof article === "object" && typeof article.id === "string"
           ? article.id
           : null;
+
+      if (id) {
+        const label = document.createElement("label");
+        label.className = "mr-2 inline-flex items-center gap-2";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "h-4 w-4";
+        checkbox.checked = selectedIds.has(id);
+        checkbox.addEventListener("change", () => {
+          const next = new Set(state.selectedArticleIds);
+          if (checkbox.checked) next.add(id);
+          else next.delete(id);
+          updateState({ selectedArticleIds: next });
+        });
+
+        label.appendChild(checkbox);
+        li.appendChild(label);
+      }
 
       const left = document.createElement("span");
       left.className = "font-medium text-slate-900";
@@ -254,6 +290,28 @@
     return data;
   };
 
+  /** @param {string} url */
+  const deleteNoContent = async (url) => {
+    const res = await fetch(url, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    if (!res.ok) {
+      const data = await readJsonOrText(res);
+      const errorCode =
+        data && typeof data === "object" && typeof data.error === "string"
+          ? data.error
+          : null;
+      throw {
+        status: res.status,
+        statusText: res.statusText,
+        errorCode,
+        message: `HTTP ${res.status} ${res.statusText}`,
+      };
+    }
+  };
+
   /** @param {unknown} err */
   const getErrorStatus = (err) => {
     if (!err || typeof err !== "object") return null;
@@ -290,7 +348,35 @@
   const refreshArticles = async () => {
     updateState({ articles: null });
     const data = await getJson("/api/articles");
-    updateState({ articles: Array.isArray(data) ? data : [] });
+    const articles = Array.isArray(data) ? data : [];
+
+    const validIds = new Set(
+      articles
+        .map((a) =>
+          a && typeof a === "object" && typeof a.id === "string" ? a.id : null
+        )
+        .filter(Boolean)
+    );
+    const nextSelected = new Set(
+      Array.from(state.selectedArticleIds).filter((id) => validIds.has(id))
+    );
+
+    updateState({ articles, selectedArticleIds: nextSelected });
+  };
+
+  /** @param {unknown} err */
+  const handleAuthErrorIfNeeded = (err) => {
+    const status = getErrorStatus(err);
+    if (status === 401 || status === 403) {
+      updateState({
+        isAuthenticated: false,
+        activeTab: "login",
+        articles: null,
+        selectedArticleIds: new Set(),
+      });
+      return true;
+    }
+    return false;
   };
 
   /** @param {unknown} value */
@@ -384,9 +470,81 @@
         isAuthenticated: false,
         activeTab: "login",
         articles: null,
+        selectedArticleIds: new Set(),
       });
     } catch (err) {
       setStatus(`Erreur logout: ${getErrorMessage(err)}`, "error");
+    }
+  };
+
+  /** @param {Event} event */
+  const handleCreateArticle = async (event) => {
+    event.preventDefault();
+
+    const name = getInputValue("articleName");
+    const priceRaw = getInputValue("articlePrice");
+    const qtyRaw = getInputValue("articleQty");
+
+    const price = Number(priceRaw);
+    const qty = Number(qtyRaw);
+
+    if (!isNonEmpty(name)) {
+      setStatus("Nom requis.", "error");
+      return;
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      setStatus("Prix invalide.", "error");
+      return;
+    }
+    if (!Number.isFinite(qty) || !Number.isInteger(qty) || qty < 0) {
+      setStatus("Qté invalide.", "error");
+      return;
+    }
+
+    setStatus("Création de l'article…", "info");
+
+    try {
+      await postJson("/api/articles", {
+        name: name.trim(),
+        price,
+        qty,
+      });
+      setStatus("Article créé.", "success");
+      updateState({ selectedArticleIds: new Set() });
+
+      const nameEl = document.getElementById("articleName");
+      const priceEl = document.getElementById("articlePrice");
+      const qtyEl = document.getElementById("articleQty");
+      if (nameEl instanceof HTMLInputElement) nameEl.value = "";
+      if (priceEl instanceof HTMLInputElement) priceEl.value = "";
+      if (qtyEl instanceof HTMLInputElement) qtyEl.value = "";
+
+      await refreshArticles();
+    } catch (err) {
+      if (handleAuthErrorIfNeeded(err)) return;
+      setStatus(`Erreur création: ${getErrorMessage(err)}`, "error");
+    }
+  };
+
+  const handleDeleteSelectedArticles = async () => {
+    const ids = Array.from(state.selectedArticleIds);
+    if (ids.length === 0) {
+      setStatus("Aucun article sélectionné.", "info");
+      return;
+    }
+
+    setStatus("Suppression…", "info");
+
+    try {
+      for (const id of ids) {
+        await deleteNoContent(`/api/articles/${encodeURIComponent(id)}`);
+      }
+      updateState({ selectedArticleIds: new Set() });
+      await refreshArticles();
+      setStatus("Articles supprimés.", "success");
+    } catch (err) {
+      if (handleAuthErrorIfNeeded(err)) return;
+      setStatus(`Erreur suppression: ${getErrorMessage(err)}`, "error");
     }
   };
 
@@ -416,6 +574,17 @@
     logoutButton.addEventListener("click", handleLogout);
   }
 
+  if (createArticleForm) {
+    createArticleForm.addEventListener("submit", handleCreateArticle);
+  }
+
+  if (deleteSelectedArticlesButton) {
+    deleteSelectedArticlesButton.addEventListener(
+      "click",
+      handleDeleteSelectedArticles
+    );
+  }
+
   render();
 
   // Optional: if a session cookie already exists, show articles right away.
@@ -426,6 +595,7 @@
         isAuthenticated: true,
         activeTab: "logout",
         articles: Array.isArray(data) ? data : [],
+        selectedArticleIds: new Set(),
       });
     } catch (err) {
       const status = getErrorStatus(err);
