@@ -22,8 +22,8 @@
 - [x] `A02` 🔴 Implémenter `POST /api/auth/register` (création de compte) avec mot de passe hashé (pas de stockage en clair)
 - [x] `A03` 🔴 Implémenter `POST /api/auth/login` (création/rotation d’une session + cookie)
 - [x] `A04` 🔴 Implémenter `POST /api/auth/logout` (suppression session + suppression cookie)
-- [ ] `A05` 🔴 Ajouter un middleware `requireAuth` basé sur le cookie (attacher l’utilisateur au `req`)
-- [ ] `A06` 🔴 Protéger l’accès à la liste des utilisateurs : `GET /api/users` seulement si authentifié
+- [x] `A05` 🔴 Ajouter un middleware `requireAuth` basé sur le cookie (attacher l’utilisateur au `req`)
+- [x] `A06` 🔴 Protéger l’accès à la liste des utilisateurs : `GET /api/users` seulement si authentifié
 - [ ] `A07` 🟡 Sécuriser les options de cookie (au minimum `httpOnly` + `sameSite`, et `secure` selon l’environnement)
 
 ---
@@ -52,7 +52,7 @@
 
 ## 5. 🧹 Qualité / DX
 
-- [ ] `H01` 🟡 Ajouter un fichier `.env.example` documentant le mode RAM vs MariaDB
+- [x] `H01` 🟡 Ajouter un fichier `.env.example` documentant le mode RAM vs MariaDB
 - [x] `H02` 🟡 Ajouter un script `npm run typecheck` (ex: `tsc -p tsconfig.json --noEmit`)
 - [ ] `H03` 🟢 Nettoyer les imports inutilisés / variables non utilisées (ex: `randomUUID` importé mais non utilisé)
 

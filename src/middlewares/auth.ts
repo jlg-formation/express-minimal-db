@@ -6,6 +6,7 @@ import {
 } from "../auth/userStore.js";
 import { createSession, deleteSession } from "../auth/sessionStore.js";
 import { SESSION_COOKIE_NAME } from "../auth/constants.js";
+import { getSessionCookieOptions } from "../auth/sessionCookie.js";
 import { getCookie } from "../utils/cookies.js";
 
 export const auth = () => {
@@ -163,18 +164,13 @@ export const auth = () => {
       }
 
       const session = createSession(account.id);
-
-      const secure = process.env.NODE_ENV === "production";
       const maxAge =
         session.expiresAt !== undefined
           ? Math.max(0, session.expiresAt - Date.now())
           : undefined;
 
       res.cookie(SESSION_COOKIE_NAME, session.sessionId, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure,
-        path: "/",
+        ...getSessionCookieOptions(),
         ...(maxAge !== undefined ? { maxAge } : {}),
       });
 
@@ -195,7 +191,7 @@ export const auth = () => {
         deleteSession(sid);
       }
 
-      res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+      res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       res.status(204).end();
     } catch {
       res.status(500).json({ error: "INTERNAL_ERROR" });

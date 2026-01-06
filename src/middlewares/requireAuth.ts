@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { deleteSession, getSession } from "../auth/sessionStore.js";
 import { SESSION_COOKIE_NAME } from "../auth/constants.js";
+import { getSessionCookieOptions } from "../auth/sessionCookie.js";
 import { getUserAccountById } from "../auth/userStore.js";
 import { getCookie } from "../utils/cookies.js";
 
@@ -18,7 +19,7 @@ export const requireAuth = (
     const sid = getCookie(req.headers.cookie, SESSION_COOKIE_NAME);
     if (!sid) {
       if (clearCookieOnFail) {
-        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+        res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
       res.status(401).json({ error: "UNAUTHENTICATED" });
       return;
@@ -27,7 +28,7 @@ export const requireAuth = (
     const session = getSession(sid);
     if (!session) {
       if (clearCookieOnFail) {
-        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+        res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
       res.status(401).json({ error: "UNAUTHENTICATED" });
       return;
@@ -37,7 +38,7 @@ export const requireAuth = (
     if (!account) {
       deleteSession(sid);
       if (clearCookieOnFail) {
-        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+        res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
       res.status(401).json({ error: "UNAUTHENTICATED" });
       return;
