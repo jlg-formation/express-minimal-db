@@ -6,11 +6,13 @@
 
 ## 1. 🧱 Backend (socle API)
 
-- [ ] `B01` 🔴 Servir un frontend statique (ex: dossier `public/`) via Express
-- [ ] `B02` 🔴 Normaliser le parsing JSON au niveau global (`app.use(express.json())`) plutôt que par ressource
-- [ ] `B03` 🟡 Clarifier les routes actuelles (ex: `/api/users`) et leur comportement (statuts 200/201/204/404)
+- [x] `B01` 🔴 Servir un frontend statique (ex: dossier `public/`) via Express
 - [ ] `B04` 🟡 Ajouter une validation minimale des payloads (au moins pour la création d’utilisateur)
 - [ ] `B05` 🟢 Ajouter un endpoint simple de santé (ex: `/api/health`) pour vérifier le mode de stockage actif
+- [ ] `B06` 🟡 Définir les statuts attendus pour chaque route (ex: `GET /api/users`=200, `POST /api/users`=201, `DELETE`=204)
+- [ ] `B07` 🟡 Définir un format d’erreur JSON minimal et cohérent (ex: `{ "error": "CODE" }`) + quand l’utiliser (400/401/403/404/500)
+- [ ] `B08` 🟡 Trancher et appliquer la politique “DELETE id inexistant” (204 silencieux vs 404) et l’aligner sur le reste
+- [ ] `B09` 🟡 Documenter les routes `users` (endpoints + exemples de réponses) dans le `README.md`
 
 ---
 
