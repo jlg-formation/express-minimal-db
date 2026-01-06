@@ -10,16 +10,13 @@ import {
 import { createSession, deleteSession } from "../auth/sessionStore.js";
 import { getCookie } from "../utils/cookies.js";
 import { requireAuth } from "./requireAuth.js";
+import { health } from "./health.js";
 
 export const api = () => {
   const app = Router();
+  app.use(health());
 
   const SESSION_COOKIE_NAME = "sid";
-
-  app.get("/health", (req, res) => {
-    const storageMode = process.env.STORAGE_MODE ?? "RAM";
-    res.status(200).json({ status: "ok", storageMode });
-  });
 
   const isPlainObject = (value: unknown): value is Record<string, unknown> => {
     return typeof value === "object" && value !== null && !Array.isArray(value);
