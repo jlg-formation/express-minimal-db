@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx src/essai.ts",
+    "dev": "tsx src/server.ts",
     "build": "tsc",
-    "preview": "node dist/essai.js"
+    "preview": "node dist/server.js"
   },
   "keywords": [],
   "author": "",
@@ -18,8 +18,12 @@
     "npm": "11.7.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^25.0.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
   }
 }
