@@ -46,14 +46,14 @@
 - [ ] `F03` 🔴 Afficher la liste des utilisateurs uniquement quand l’utilisateur est connecté (sinon afficher un message)
 - [ ] `F04` 🟡 Gérer proprement les erreurs (mauvais login, session expirée, etc.) côté UI
 - [ ] `F05` 🟢 Ajouter un style minimal Tailwind (sans composants supplémentaires)
-- [ ] `F06` 🔴 Ajouter des onglets **Connexion** et **Inscription**. Si l’utilisateur est authentifié, masquer ces deux onglets et afficher à la place un onglet **Déconnexion**.
+- [x] `F06` 🔴 Ajouter des onglets **Connexion** et **Inscription**. Si l’utilisateur est authentifié, masquer ces deux onglets et afficher à la place un onglet **Déconnexion**.
 
 ---
 
 ## 5. 🧹 Qualité / DX
 
 - [ ] `H01` 🟡 Ajouter un fichier `.env.example` documentant le mode RAM vs MariaDB
-- [ ] `H02` 🟡 Ajouter un script `npm run typecheck` (ex: `tsc -p tsconfig.json --noEmit`)
+- [x] `H02` 🟡 Ajouter un script `npm run typecheck` (ex: `tsc -p tsconfig.json --noEmit`)
 - [ ] `H03` 🟢 Nettoyer les imports inutilisés / variables non utilisées (ex: `randomUUID` importé mais non utilisé)
 
 ---
