@@ -61,18 +61,25 @@
     if (!buttonEl) return;
 
     buttonEl.classList.remove(
-      "bg-slate-900",
-      "text-white",
-      "bg-white",
-      "text-slate-900"
+      "text-slate-600",
+      "text-slate-900",
+      "border-slate-300",
+      "border-b-white",
+      "border-b-slate-200"
     );
 
     if (active) {
-      buttonEl.classList.add("bg-slate-900", "text-white");
+      buttonEl.classList.add(
+        "text-slate-900",
+        "border-slate-300",
+        "border-b-white"
+      );
+      buttonEl.setAttribute("aria-selected", "true");
       return;
     }
 
-    buttonEl.classList.add("bg-white", "text-slate-900");
+    buttonEl.classList.add("text-slate-600", "border-b-slate-200");
+    buttonEl.setAttribute("aria-selected", "false");
   };
 
   /** @param {Element | null} el @param {boolean} hidden */
