@@ -12,9 +12,13 @@
   const loginSection = document.getElementById("loginSection");
   const logoutSection = document.getElementById("logoutSection");
 
+  const usersMessage = document.getElementById("usersMessage");
+  const usersList = document.getElementById("usersList");
+
   const state = {
     isAuthenticated: false,
     activeTab: "login",
+    users: null,
   };
 
   const updateState = (updates) => {
@@ -61,6 +65,70 @@
     setHidden(loginSection, activeTab !== "login");
     setHidden(registerSection, activeTab !== "register");
     setHidden(logoutSection, activeTab !== "logout");
+
+    setHidden(usersMessage, showLogoutOnly);
+    setHidden(usersList, !showLogoutOnly);
+
+    if (showLogoutOnly) {
+      renderUsers(state.users);
+    } else {
+      renderUsers(null);
+    }
+  };
+
+  const renderUsers = (users) => {
+    if (!usersList) return;
+
+    usersList.innerHTML = "";
+
+    if (users === null) {
+      return;
+    }
+
+    if (!Array.isArray(users) || users.length === 0) {
+      const li = document.createElement("li");
+      li.className = "py-2 text-sm text-slate-600";
+      li.textContent = "Aucun utilisateur.";
+      usersList.appendChild(li);
+      return;
+    }
+
+    for (const user of users) {
+      const li = document.createElement("li");
+      li.className = "py-2 text-sm";
+
+      const displayName =
+        user && typeof user === "object" && typeof user.displayName === "string"
+          ? user.displayName
+          : user && typeof user === "object" && typeof user.name === "string"
+          ? user.name
+          : "(sans nom)";
+
+      const email =
+        user && typeof user === "object" && typeof user.email === "string"
+          ? user.email
+          : null;
+
+      const id =
+        user && typeof user === "object" && typeof user.id === "string"
+          ? user.id
+          : null;
+
+      const left = document.createElement("span");
+      left.className = "font-medium text-slate-900";
+      left.textContent = displayName;
+      li.appendChild(left);
+
+      const meta = [email, id].filter(Boolean).join(" · ");
+      if (meta.length > 0) {
+        const right = document.createElement("span");
+        right.className = "ml-2 text-slate-600";
+        right.textContent = `(${meta})`;
+        li.appendChild(right);
+      }
+
+      usersList.appendChild(li);
+    }
   };
 
   const setStatus = (message, type) => {
@@ -141,6 +209,43 @@
     return data;
   };
 
+  const getErrorStatus = (err) => {
+    if (!err || typeof err !== "object") return null;
+    if (!("status" in err)) return null;
+    const status = err["status"];
+    return typeof status === "number" ? status : null;
+  };
+
+  const getJson = async (url) => {
+    const res = await fetch(url, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const data = await readJsonOrText(res);
+
+    if (!res.ok) {
+      const errorCode =
+        data && typeof data === "object" && typeof data.error === "string"
+          ? data.error
+          : null;
+      throw {
+        status: res.status,
+        statusText: res.statusText,
+        errorCode,
+        message: `HTTP ${res.status} ${res.statusText}`,
+      };
+    }
+
+    return data;
+  };
+
+  const refreshUsers = async () => {
+    updateState({ users: null });
+    const data = await getJson("/api/users");
+    updateState({ users: Array.isArray(data) ? data : [] });
+  };
+
   const isNonEmpty = (value) =>
     typeof value === "string" && value.trim().length > 0;
 
@@ -202,6 +307,18 @@
       });
       setStatus("Connecté.", "success");
       updateState({ isAuthenticated: true, activeTab: "logout" });
+      try {
+        await refreshUsers();
+      } catch (err) {
+        const status = getErrorStatus(err);
+        if (status === 401 || status === 403) {
+          updateState({
+            isAuthenticated: false,
+            activeTab: "login",
+            users: null,
+          });
+        }
+      }
     } catch (err) {
       setStatus(`Erreur login: ${err?.message || "inconnue"}`, "error");
     }
@@ -213,7 +330,7 @@
     try {
       await postJson("/api/auth/logout");
       setStatus("Déconnecté.", "success");
-      updateState({ isAuthenticated: false, activeTab: "login" });
+      updateState({ isAuthenticated: false, activeTab: "login", users: null });
     } catch (err) {
       setStatus(`Erreur logout: ${err?.message || "inconnue"}`, "error");
     }
@@ -246,4 +363,21 @@
   }
 
   render();
+
+  // Optional: if a session cookie already exists, show users right away.
+  (async () => {
+    try {
+      const data = await getJson("/api/users");
+      updateState({
+        isAuthenticated: true,
+        activeTab: "logout",
+        users: Array.isArray(data) ? data : [],
+      });
+    } catch (err) {
+      const status = getErrorStatus(err);
+      if (status === 401 || status === 403) {
+        return;
+      }
+    }
+  })();
 })();
