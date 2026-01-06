@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { resource } from "./resource.js";
-import { User } from "../types/User.js";
-import { validateNewUser } from "../validators/validateNewUser.js";
-import { requireAuth } from "./requireAuth.js";
-import { health } from "./health.js";
+import { Article } from "../types/Article.js";
+import { validateNewArticle } from "../validators/validateNewArticle.js";
 import { auth } from "./auth.js";
+import { health } from "./health.js";
+import { requireAuth } from "./requireAuth.js";
+import { resource } from "./resource.js";
 
 export const api = () => {
   const app = Router();
@@ -12,23 +12,16 @@ export const api = () => {
 
   app.use("/auth", auth());
 
-  const usersResource = resource<User>(
-    "User",
+  const articleResource = resource<Article>(
+    "Article",
     {
       type: "RAM",
     },
     {
-      validateNew: validateNewUser,
+      validateNew: validateNewArticle,
     }
   );
 
-  const users = Router();
-
-  // A06: protect only the users list (GET /api/users)
-  users.get("/", requireAuth(), usersResource);
-  // Everything else stays unchanged (GET /:id, POST /, DELETE /:id, ...)
-  users.use(usersResource);
-
-  app.use("/users", users);
+  app.use("/articles", requireAuth(), articleResource);
   return app;
 };

@@ -1,4 +1,23 @@
 (() => {
+  /** @typedef {{ id: string, name: string, price: number, qty: number }} Article */
+  /** @typedef {{ isAuthenticated: boolean, activeTab: "login" | "register" | "logout", articles: Article[] | null }} State */
+
+  /** @param {string} id */
+  const getInputValue = (id) => {
+    const el = document.getElementById(id);
+    return el instanceof HTMLInputElement ? el.value : "";
+  };
+
+  /** @param {unknown} err */
+  const getErrorMessage = (err) => {
+    if (err && typeof err === "object") {
+      const anyErr = /** @type {any} */ (err);
+      if (typeof anyErr.message === "string") return anyErr.message;
+    }
+    if (typeof err === "string") return err;
+    return "inconnue";
+  };
+
   const statusEl = document.getElementById("status");
   const registerForm = document.getElementById("registerForm");
   const loginForm = document.getElementById("loginForm");
@@ -12,20 +31,23 @@
   const loginSection = document.getElementById("loginSection");
   const logoutSection = document.getElementById("logoutSection");
 
-  const usersMessage = document.getElementById("usersMessage");
-  const usersList = document.getElementById("usersList");
+  const articlesMessage = document.getElementById("articlesMessage");
+  const articlesList = document.getElementById("articlesList");
 
+  /** @type {State} */
   const state = {
     isAuthenticated: false,
     activeTab: "login",
-    users: null,
+    articles: null,
   };
 
+  /** @param {Partial<State>} updates */
   const updateState = (updates) => {
     Object.assign(state, updates);
     render();
   };
 
+  /** @param {HTMLElement | null} buttonEl @param {boolean} active */
   const setTabActive = (buttonEl, active) => {
     if (!buttonEl) return;
 
@@ -44,6 +66,7 @@
     buttonEl.classList.add("bg-white", "text-slate-900");
   };
 
+  /** @param {Element | null} el @param {boolean} hidden */
   const setHidden = (el, hidden) => {
     if (!el) return;
     el.classList.toggle("hidden", Boolean(hidden));
@@ -66,52 +89,65 @@
     setHidden(registerSection, activeTab !== "register");
     setHidden(logoutSection, activeTab !== "logout");
 
-    setHidden(usersMessage, showLogoutOnly);
-    setHidden(usersList, !showLogoutOnly);
+    setHidden(articlesMessage, showLogoutOnly);
+    setHidden(articlesList, !showLogoutOnly);
 
     if (showLogoutOnly) {
-      renderUsers(state.users);
+      renderArticles(state.articles);
     } else {
-      renderUsers(null);
+      renderArticles(null);
     }
   };
 
-  const renderUsers = (users) => {
-    if (!usersList) return;
+  /** @param {Article[] | null} articles */
+  const renderArticles = (articles) => {
+    if (!articlesList) return;
 
-    usersList.innerHTML = "";
+    articlesList.innerHTML = "";
 
-    if (users === null) {
+    if (articles === null) {
       return;
     }
 
-    if (!Array.isArray(users) || users.length === 0) {
+    if (!Array.isArray(articles) || articles.length === 0) {
       const li = document.createElement("li");
       li.className = "py-2 text-sm text-slate-600";
-      li.textContent = "Aucun utilisateur.";
-      usersList.appendChild(li);
+      li.textContent = "Aucun article.";
+      articlesList.appendChild(li);
       return;
     }
 
-    for (const user of users) {
+    for (const article of articles) {
       const li = document.createElement("li");
       li.className = "py-2 text-sm";
 
       const displayName =
-        user && typeof user === "object" && typeof user.displayName === "string"
-          ? user.displayName
-          : user && typeof user === "object" && typeof user.name === "string"
-          ? user.name
+        article &&
+        typeof article === "object" &&
+        typeof article.name === "string" &&
+        article.name.trim().length > 0
+          ? article.name
           : "(sans nom)";
 
-      const email =
-        user && typeof user === "object" && typeof user.email === "string"
-          ? user.email
+      const price =
+        article &&
+        typeof article === "object" &&
+        typeof article.price === "number" &&
+        Number.isFinite(article.price)
+          ? article.price
+          : null;
+
+      const qty =
+        article &&
+        typeof article === "object" &&
+        typeof article.qty === "number" &&
+        Number.isFinite(article.qty)
+          ? article.qty
           : null;
 
       const id =
-        user && typeof user === "object" && typeof user.id === "string"
-          ? user.id
+        article && typeof article === "object" && typeof article.id === "string"
+          ? article.id
           : null;
 
       const left = document.createElement("span");
@@ -119,7 +155,13 @@
       left.textContent = displayName;
       li.appendChild(left);
 
-      const meta = [email, id].filter(Boolean).join(" · ");
+      const meta = [
+        price === null ? null : `price=${price}`,
+        qty === null ? null : `qty=${qty}`,
+        id,
+      ]
+        .filter(Boolean)
+        .join(" · ");
       if (meta.length > 0) {
         const right = document.createElement("span");
         right.className = "ml-2 text-slate-600";
@@ -127,10 +169,11 @@
         li.appendChild(right);
       }
 
-      usersList.appendChild(li);
+      articlesList.appendChild(li);
     }
   };
 
+  /** @param {string} message @param {"success" | "error" | "info" | undefined} type */
   const setStatus = (message, type) => {
     if (!statusEl) return;
 
@@ -165,6 +208,7 @@
     statusEl.classList.add("border-slate-200", "bg-slate-50", "text-slate-700");
   };
 
+  /** @param {Response} res */
   const readJsonOrText = async (res) => {
     const contentType = res.headers.get("content-type") || "";
     if (contentType.includes("application/json")) {
@@ -182,6 +226,7 @@
     }
   };
 
+  /** @param {string} url @param {unknown=} body */
   const postJson = async (url, body) => {
     const res = await fetch(url, {
       method: "POST",
@@ -209,6 +254,7 @@
     return data;
   };
 
+  /** @param {unknown} err */
   const getErrorStatus = (err) => {
     if (!err || typeof err !== "object") return null;
     if (!("status" in err)) return null;
@@ -216,6 +262,7 @@
     return typeof status === "number" ? status : null;
   };
 
+  /** @param {string} url */
   const getJson = async (url) => {
     const res = await fetch(url, {
       method: "GET",
@@ -240,21 +287,23 @@
     return data;
   };
 
-  const refreshUsers = async () => {
-    updateState({ users: null });
-    const data = await getJson("/api/users");
-    updateState({ users: Array.isArray(data) ? data : [] });
+  const refreshArticles = async () => {
+    updateState({ articles: null });
+    const data = await getJson("/api/articles");
+    updateState({ articles: Array.isArray(data) ? data : [] });
   };
 
+  /** @param {unknown} value */
   const isNonEmpty = (value) =>
     typeof value === "string" && value.trim().length > 0;
 
+  /** @param {Event} event */
   const handleRegister = async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("registerEmail")?.value;
-    const displayName = document.getElementById("registerDisplayName")?.value;
-    const password = document.getElementById("registerPassword")?.value;
+    const email = getInputValue("registerEmail");
+    const displayName = getInputValue("registerDisplayName");
+    const password = getInputValue("registerPassword");
 
     if (!isNonEmpty(email) || !email.includes("@")) {
       setStatus("Email invalide.", "error");
@@ -279,15 +328,16 @@
       });
       setStatus("Compte créé.", "success");
     } catch (err) {
-      setStatus(`Erreur register: ${err?.message || "inconnue"}`, "error");
+      setStatus(`Erreur register: ${getErrorMessage(err)}`, "error");
     }
   };
 
+  /** @param {Event} event */
   const handleLogin = async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail")?.value;
-    const password = document.getElementById("loginPassword")?.value;
+    const email = getInputValue("loginEmail");
+    const password = getInputValue("loginPassword");
 
     if (!isNonEmpty(email) || !email.includes("@")) {
       setStatus("Email invalide.", "error");
@@ -308,19 +358,19 @@
       setStatus("Connecté.", "success");
       updateState({ isAuthenticated: true, activeTab: "logout" });
       try {
-        await refreshUsers();
+        await refreshArticles();
       } catch (err) {
         const status = getErrorStatus(err);
         if (status === 401 || status === 403) {
           updateState({
             isAuthenticated: false,
             activeTab: "login",
-            users: null,
+            articles: null,
           });
         }
       }
     } catch (err) {
-      setStatus(`Erreur login: ${err?.message || "inconnue"}`, "error");
+      setStatus(`Erreur login: ${getErrorMessage(err)}`, "error");
     }
   };
 
@@ -330,9 +380,13 @@
     try {
       await postJson("/api/auth/logout");
       setStatus("Déconnecté.", "success");
-      updateState({ isAuthenticated: false, activeTab: "login", users: null });
+      updateState({
+        isAuthenticated: false,
+        activeTab: "login",
+        articles: null,
+      });
     } catch (err) {
-      setStatus(`Erreur logout: ${err?.message || "inconnue"}`, "error");
+      setStatus(`Erreur logout: ${getErrorMessage(err)}`, "error");
     }
   };
 
@@ -364,14 +418,14 @@
 
   render();
 
-  // Optional: if a session cookie already exists, show users right away.
+  // Optional: if a session cookie already exists, show articles right away.
   (async () => {
     try {
-      const data = await getJson("/api/users");
+      const data = await getJson("/api/articles");
       updateState({
         isAuthenticated: true,
         activeTab: "logout",
-        users: Array.isArray(data) ? data : [],
+        articles: Array.isArray(data) ? data : [],
       });
     } catch (err) {
       const status = getErrorStatus(err);

@@ -2,7 +2,7 @@ Ce projet a pour objectif de fournir un exemple minimal et pédagogique d’appl
 
 Il doit mettre en œuvre les éléments suivants :
 
-- une API exposant une ressource
+- une API exposant une ressource (articles)
 - une authentification basée sur cookies + identifiant de session (création de compte, login, logout)
 - un frontend statique, sans framework : HTML + JavaScript, avec TailwindCSS chargé via CDN
 

@@ -47,6 +47,7 @@
 - [ ] `F04` 🟡 Gérer proprement les erreurs (mauvais login, session expirée, etc.) côté UI
 - [ ] `F05` 🟢 Ajouter un style minimal Tailwind (sans composants supplémentaires)
 - [x] `F06` 🔴 Ajouter des onglets **Connexion** et **Inscription**. Si l’utilisateur est authentifié, masquer ces deux onglets et afficher à la place un onglet **Déconnexion**.
+- [ ] `F07` 🔴 Reprendre la logique de F03 mais aulieu d'afficher la liste des utilisateurs, afficher la liste des articles.
 
 ---
 
