@@ -1,9 +1,8 @@
 import type { RequestHandler } from "express";
 import { deleteSession, getSession } from "../auth/sessionStore.js";
+import { SESSION_COOKIE_NAME } from "../auth/constants.js";
 import { getUserAccountById } from "../auth/userStore.js";
 import { getCookie } from "../utils/cookies.js";
-
-const SESSION_COOKIE_NAME = "sid";
 
 type RequireAuthOptions = {
   /** If true, clears the `sid` cookie when it is invalid/expired. */
