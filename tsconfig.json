@@ -3,7 +3,8 @@
     "target": "esnext",
     "outDir": "dist",
     "moduleResolution": "nodenext",
-    "module": "nodenext"
+    "module": "nodenext",
+    "strict": true
   },
   "include": ["src"],
   "exclude": ["node_modules"]
