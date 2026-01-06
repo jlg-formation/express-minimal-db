@@ -14,5 +14,8 @@
   "volta": {
     "node": "24.12.0",
     "npm": "11.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
