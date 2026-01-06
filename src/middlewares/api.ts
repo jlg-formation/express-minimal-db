@@ -10,10 +10,6 @@ export const api = () => {
     "/users",
     resource<User>("User", {
       type: "RAM",
-      ram: {
-        makeId: randomUUID,
-        create: (newItem, id) => ({ ...newItem, id }),
-      },
     })
   );
   return app;
