@@ -31,6 +31,9 @@
   const loginSection = document.getElementById("loginSection");
   const logoutSection = document.getElementById("logoutSection");
 
+  const createArticleSection = document.getElementById("createArticleSection");
+  const listArticleSection = document.getElementById("listArticleSection");
+
   const articlesMessage = document.getElementById("articlesMessage");
   const articlesList = document.getElementById("articlesList");
   const articlesActions = document.getElementById("articlesActions");
@@ -104,6 +107,9 @@
     setHidden(loginSection, activeTab !== "login");
     setHidden(registerSection, activeTab !== "register");
     setHidden(logoutSection, activeTab !== "logout");
+
+    setHidden(createArticleSection, !showLogoutOnly);
+    setHidden(listArticleSection, false);
 
     setHidden(articlesMessage, showLogoutOnly);
     setHidden(articlesList, !showLogoutOnly);

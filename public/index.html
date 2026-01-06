@@ -163,34 +163,14 @@
         </button>
       </section>
 
-      <section id="articlesSection" class="mt-6 rounded-lg border bg-white p-4">
-        <h2 class="text-lg font-medium">Articles</h2>
-        <p id="articlesMessage" class="mt-1 text-sm text-slate-600">
-          Connectez-vous pour voir la liste des articles.
-        </p>
-
-        <div
-          id="articlesActions"
-          class="mt-3 hidden items-center gap-3"
-          aria-label="Actions articles"
-        >
-          <button
-            id="deleteSelectedArticlesButton"
-            type="button"
-            class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium"
-          >
-            Supprimer la sélection
-          </button>
-
-          <span
-            id="articlesSelectedCount"
-            class="text-sm text-slate-600"
-          ></span>
-        </div>
-
+      <section
+        id="createArticleSection"
+        class="mt-6 rounded-lg border bg-white p-4"
+      >
+        <h2 class="text-lg font-medium">Créer un article</h2>
         <form
           id="createArticleForm"
-          class="mt-4 hidden space-y-3"
+          class="mt-3 hidden space-y-3"
           aria-label="Créer un article"
         >
           <div>
@@ -245,6 +225,35 @@
             Créer l'article
           </button>
         </form>
+      </section>
+
+      <section
+        id="listArticleSection"
+        class="mt-6 rounded-lg border bg-white p-4"
+      >
+        <h2 class="text-lg font-medium">Liste des articles</h2>
+        <p id="articlesMessage" class="mt-1 text-sm text-slate-600">
+          Connectez-vous pour voir la liste des articles.
+        </p>
+
+        <div
+          id="articlesActions"
+          class="mt-3 hidden items-center gap-3"
+          aria-label="Actions articles"
+        >
+          <button
+            id="deleteSelectedArticlesButton"
+            type="button"
+            class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium"
+          >
+            Supprimer la sélection
+          </button>
+
+          <span
+            id="articlesSelectedCount"
+            class="text-sm text-slate-600"
+          ></span>
+        </div>
 
         <ul id="articlesList" class="mt-3 divide-y"></ul>
       </section>
