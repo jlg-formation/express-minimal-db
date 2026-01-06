@@ -9,6 +9,7 @@ import {
 } from "../auth/userStore.js";
 import { createSession, deleteSession } from "../auth/sessionStore.js";
 import { getCookie } from "../utils/cookies.js";
+import { requireAuth } from "./requireAuth.js";
 
 export const api = () => {
   const app = Router();
@@ -211,17 +212,23 @@ export const api = () => {
     }
   });
 
-  app.use(
-    "/users",
-    resource<User>(
-      "User",
-      {
-        type: "RAM",
-      },
-      {
-        validateNew: validateNewUser,
-      }
-    )
+  const usersResource = resource<User>(
+    "User",
+    {
+      type: "RAM",
+    },
+    {
+      validateNew: validateNewUser,
+    }
   );
+
+  const users = Router();
+
+  // A06: protect only the users list (GET /api/users)
+  users.get("/", requireAuth(), usersResource);
+  // Everything else stays unchanged (GET /:id, POST /, DELETE /:id, ...)
+  users.use(usersResource);
+
+  app.use("/users", users);
   return app;
 };
