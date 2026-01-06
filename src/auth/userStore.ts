@@ -22,6 +22,7 @@ export type CreateUserAccountResult =
   | { ok: false; error: "EMAIL_ALREADY_EXISTS" };
 
 const usersByEmail = new Map<string, UserAccount>();
+const usersById = new Map<string, UserAccount>();
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
@@ -60,11 +61,16 @@ export const createUserAccount = async (input: {
   };
 
   usersByEmail.set(emailKey, account);
+  usersById.set(account.id, account);
   return { ok: true, account };
 };
 
 export const getUserAccountByEmail = (email: string): UserAccount | null => {
   return usersByEmail.get(normalizeEmail(email)) ?? null;
+};
+
+export const getUserAccountById = (id: string): UserAccount | null => {
+  return usersById.get(id) ?? null;
 };
 
 export const verifyPassword = async (

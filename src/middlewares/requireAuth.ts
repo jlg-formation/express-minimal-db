@@ -1,0 +1,55 @@
+import type { RequestHandler } from "express";
+import { deleteSession, getSession } from "../auth/sessionStore.js";
+import { getUserAccountById } from "../auth/userStore.js";
+import { getCookie } from "../utils/cookies.js";
+
+const SESSION_COOKIE_NAME = "sid";
+
+type RequireAuthOptions = {
+  /** If true, clears the `sid` cookie when it is invalid/expired. */
+  clearCookieOnFail?: boolean;
+};
+
+export const requireAuth = (
+  options: RequireAuthOptions = {}
+): RequestHandler => {
+  const clearCookieOnFail = options.clearCookieOnFail ?? true;
+
+  return (req, res, next) => {
+    const sid = getCookie(req.headers.cookie, SESSION_COOKIE_NAME);
+    if (!sid) {
+      if (clearCookieOnFail) {
+        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+      }
+      res.status(401).json({ error: "UNAUTHENTICATED" });
+      return;
+    }
+
+    const session = getSession(sid);
+    if (!session) {
+      if (clearCookieOnFail) {
+        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+      }
+      res.status(401).json({ error: "UNAUTHENTICATED" });
+      return;
+    }
+
+    const account = getUserAccountById(session.userId);
+    if (!account) {
+      deleteSession(sid);
+      if (clearCookieOnFail) {
+        res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
+      }
+      res.status(401).json({ error: "UNAUTHENTICATED" });
+      return;
+    }
+
+    req.user = {
+      id: account.id,
+      email: account.email,
+      displayName: account.displayName,
+    };
+
+    next();
+  };
+};

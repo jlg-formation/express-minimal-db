@@ -18,10 +18,10 @@
 
 ## 2. 🔐 Auth (cookie + session id)
 
-- [ ] `A01` 🔴 Créer un stockage de sessions (RAM) : `sessionId` → `userId` (+ date d’expiration si souhaité)
-- [ ] `A02` 🔴 Implémenter `POST /api/auth/register` (création de compte) avec mot de passe hashé (pas de stockage en clair)
-- [ ] `A03` 🔴 Implémenter `POST /api/auth/login` (création/rotation d’une session + cookie)
-- [ ] `A04` 🔴 Implémenter `POST /api/auth/logout` (suppression session + suppression cookie)
+- [x] `A01` 🔴 Créer un stockage de sessions (RAM) : `sessionId` → `userId` (+ date d’expiration si souhaité)
+- [x] `A02` 🔴 Implémenter `POST /api/auth/register` (création de compte) avec mot de passe hashé (pas de stockage en clair)
+- [x] `A03` 🔴 Implémenter `POST /api/auth/login` (création/rotation d’une session + cookie)
+- [x] `A04` 🔴 Implémenter `POST /api/auth/logout` (suppression session + suppression cookie)
 - [ ] `A05` 🔴 Ajouter un middleware `requireAuth` basé sur le cookie (attacher l’utilisateur au `req`)
 - [ ] `A06` 🔴 Protéger l’accès à la liste des utilisateurs : `GET /api/users` seulement si authentifié
 - [ ] `A07` 🟡 Sécuriser les options de cookie (au minimum `httpOnly` + `sameSite`, et `secure` selon l’environnement)
