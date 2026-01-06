@@ -4,6 +4,65 @@
   const loginForm = document.getElementById("loginForm");
   const logoutButton = document.getElementById("logoutButton");
 
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const tabLogout = document.getElementById("tabLogout");
+
+  const registerSection = document.getElementById("registerSection");
+  const loginSection = document.getElementById("loginSection");
+  const logoutSection = document.getElementById("logoutSection");
+
+  const state = {
+    isAuthenticated: false,
+    activeTab: "login",
+  };
+
+  const updateState = (updates) => {
+    Object.assign(state, updates);
+    render();
+  };
+
+  const setTabActive = (buttonEl, active) => {
+    if (!buttonEl) return;
+
+    buttonEl.classList.remove(
+      "bg-slate-900",
+      "text-white",
+      "bg-white",
+      "text-slate-900"
+    );
+
+    if (active) {
+      buttonEl.classList.add("bg-slate-900", "text-white");
+      return;
+    }
+
+    buttonEl.classList.add("bg-white", "text-slate-900");
+  };
+
+  const setHidden = (el, hidden) => {
+    if (!el) return;
+    el.classList.toggle("hidden", Boolean(hidden));
+  };
+
+  const render = () => {
+    const showLogoutOnly = state.isAuthenticated === true;
+
+    setHidden(tabLogin, showLogoutOnly);
+    setHidden(tabRegister, showLogoutOnly);
+    setHidden(tabLogout, !showLogoutOnly);
+
+    const activeTab = showLogoutOnly ? "logout" : state.activeTab;
+
+    setTabActive(tabLogin, activeTab === "login");
+    setTabActive(tabRegister, activeTab === "register");
+    setTabActive(tabLogout, activeTab === "logout");
+
+    setHidden(loginSection, activeTab !== "login");
+    setHidden(registerSection, activeTab !== "register");
+    setHidden(logoutSection, activeTab !== "logout");
+  };
+
   const setStatus = (message, type) => {
     if (!statusEl) return;
 
@@ -141,6 +200,7 @@
         password,
       });
       setStatus("Connecté.", "success");
+      updateState({ isAuthenticated: true, activeTab: "logout" });
     } catch (err) {
       setStatus(`Erreur login: ${err?.message || "inconnue"}`, "error");
     }
@@ -152,10 +212,27 @@
     try {
       await postJson("/api/auth/logout");
       setStatus("Déconnecté.", "success");
+      updateState({ isAuthenticated: false, activeTab: "login" });
     } catch (err) {
       setStatus(`Erreur logout: ${err?.message || "inconnue"}`, "error");
     }
   };
+
+  if (tabLogin) {
+    tabLogin.addEventListener("click", () =>
+      updateState({ activeTab: "login" })
+    );
+  }
+  if (tabRegister) {
+    tabRegister.addEventListener("click", () =>
+      updateState({ activeTab: "register" })
+    );
+  }
+  if (tabLogout) {
+    tabLogout.addEventListener("click", () =>
+      updateState({ activeTab: "logout" })
+    );
+  }
 
   if (registerForm) {
     registerForm.addEventListener("submit", handleRegister);
@@ -166,4 +243,6 @@
   if (logoutButton) {
     logoutButton.addEventListener("click", handleLogout);
   }
+
+  render();
 })();
