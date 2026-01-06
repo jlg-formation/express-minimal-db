@@ -1,12 +1,17 @@
-import { RAMResource } from "./RAMResource.js";
+import { ResourceItem } from "../types/ResourceItem.js";
+import { RAMResource, RAMResourceOptions } from "./RAMResource.js";
 
-export interface ResourceOptions {
-  type: "RAM" | "File" | "MariaDB";
-}
+export type ResourceOptions<T extends ResourceItem> =
+  | { type: "RAM"; ram: RAMResourceOptions<T> }
+  | { type: "File" }
+  | { type: "MariaDB" };
 
-export const resource = (name: string, options: ResourceOptions) => {
+export const resource = <T extends ResourceItem>(
+  name: string,
+  options: ResourceOptions<T>
+) => {
   if (options.type === "RAM") {
-    return RAMResource(name, options);
+    return RAMResource<T>(name, options.ram);
   }
   throw new Error("Resource type not implemented.");
 };
