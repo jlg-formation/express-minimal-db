@@ -8,7 +8,7 @@
 
 - [x] `B01` 🔴 Servir un frontend statique (ex: dossier `public/`) via Express
 - [x] `B04` 🟡 Ajouter une validation minimale des payloads (au moins pour la création d’utilisateur)
-- [ ] `B05` 🟢 Ajouter un endpoint simple de santé (ex: `/api/health`) pour vérifier le mode de stockage actif
+- [x] `B05` 🟢 Ajouter un endpoint simple de santé (ex: `/api/health`) pour vérifier le mode de stockage actif
 - [ ] `B06` 🟡 Définir les statuts attendus pour chaque route (ex: `GET /api/users`=200, `POST /api/users`=201, `DELETE`=204)
 - [ ] `B07` 🟡 Définir un format d’erreur JSON minimal et cohérent (ex: `{ "error": "CODE" }`) + quand l’utiliser (400/401/403/404/500)
 - [ ] `B08` 🟡 Trancher et appliquer la politique “DELETE id inexistant” (204 silencieux vs 404) et l’aligner sur le reste
@@ -46,6 +46,7 @@
 - [ ] `F03` 🔴 Afficher la liste des utilisateurs uniquement quand l’utilisateur est connecté (sinon afficher un message)
 - [ ] `F04` 🟡 Gérer proprement les erreurs (mauvais login, session expirée, etc.) côté UI
 - [ ] `F05` 🟢 Ajouter un style minimal Tailwind (sans composants supplémentaires)
+- [ ] `F06` 🔴 Ajouter des onglets **Connexion** et **Inscription**. Si l’utilisateur est authentifié, masquer ces deux onglets et afficher à la place un onglet **Déconnexion**.
 
 ---
 
