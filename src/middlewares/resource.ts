@@ -1,10 +1,12 @@
-import { Router } from "express";
+import { RAMResource } from "./RAMResource.js";
 
-export const resource = (name: string) => {
-  const app = Router();
+export interface ResourceOptions {
+  type: "RAM" | "File" | "MariaDB";
+}
 
-  app.get("/", (req, res) => {
-    res.json({ name });
-  });
-  return app;
+export const resource = (name: string, options: ResourceOptions) => {
+  if (options.type === "RAM") {
+    return RAMResource(name, options);
+  }
+  throw new Error("Resource type not implemented.");
 };
