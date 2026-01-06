@@ -1,7 +1,7 @@
 import { json, Router } from "express";
+import { randomUUID } from "node:crypto";
 import { New } from "../types/New.js";
 import { ResourceItem } from "../types/ResourceItem.js";
-import { randomUUID } from "node:crypto";
 
 export type ValidateNew<T extends ResourceItem> = (
   body: unknown
@@ -11,7 +11,7 @@ export const RAMResource = <T extends ResourceItem>(
   name: string,
   options?: { validateNew?: ValidateNew<T> }
 ) => {
-  let storage: T[] = [{ id: "234", name: "Truc" }] as unknown as T[];
+  let storage: T[] = [];
   const app = Router();
 
   app.get("/", (req, res) => {
