@@ -1,11 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Front End Exemple</title>
+    <title>Express Minimal Auth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body>
-    <h1>Front End Exemple</h1>
+  <body class="bg-slate-50 text-slate-900">
+    <main class="mx-auto max-w-2xl p-6">
+      <header class="mb-6">
+        <h1 class="text-2xl font-semibold">Express Minimal Auth</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Workflow minimal : créer un compte, se connecter, se déconnecter.
+        </p>
+      </header>
+
+      <div id="status" class="mb-6 hidden rounded-md border p-3 text-sm"></div>
+
+      <section class="mb-6 rounded-lg border bg-white p-4">
+        <h2 class="text-lg font-medium">Créer un compte</h2>
+        <form id="registerForm" class="mt-3 space-y-3">
+          <div>
+            <label class="block text-sm font-medium" for="registerEmail"
+              >Email</label
+            >
+            <input
+              id="registerEmail"
+              name="email"
+              type="email"
+              autocomplete="email"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium" for="registerDisplayName"
+              >Nom d'affichage</label
+            >
+            <input
+              id="registerDisplayName"
+              name="displayName"
+              type="text"
+              autocomplete="nickname"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium" for="registerPassword"
+              >Mot de passe</label
+            >
+            <input
+              id="registerPassword"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            Créer le compte
+          </button>
+        </form>
+      </section>
+
+      <section class="mb-6 rounded-lg border bg-white p-4">
+        <h2 class="text-lg font-medium">Se connecter</h2>
+        <form id="loginForm" class="mt-3 space-y-3">
+          <div>
+            <label class="block text-sm font-medium" for="loginEmail"
+              >Email</label
+            >
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              autocomplete="email"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium" for="loginPassword"
+              >Mot de passe</label
+            >
+            <input
+              id="loginPassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            Se connecter
+          </button>
+        </form>
+      </section>
+
+      <section class="rounded-lg border bg-white p-4">
+        <h2 class="text-lg font-medium">Se déconnecter</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Termine la session côté serveur (quand l'API sera disponible).
+        </p>
+        <button
+          id="logoutButton"
+          type="button"
+          class="mt-3 inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium"
+        >
+          Se déconnecter
+        </button>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
   </body>
 </html>

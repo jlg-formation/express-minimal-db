@@ -41,7 +41,7 @@
 
 ## 4. 🌐 Frontend statique (HTML + JS + Tailwind CDN)
 
-- [ ] `F01` 🔴 Créer une page unique simple (ou 2 pages) : création de compte, login, logout
+- [x] `F01` 🔴 Créer une page unique simple (ou 2 pages) : création de compte, login, logout
 - [ ] `F02` 🔴 Utiliser `fetch(..., { credentials: "include" })` pour envoyer/recevoir le cookie de session
 - [ ] `F03` 🔴 Afficher la liste des utilisateurs uniquement quand l’utilisateur est connecté (sinon afficher un message)
 - [ ] `F04` 🟡 Gérer proprement les erreurs (mauvais login, session expirée, etc.) côté UI

@@ -1,0 +1,169 @@
+(() => {
+  const statusEl = document.getElementById("status");
+  const registerForm = document.getElementById("registerForm");
+  const loginForm = document.getElementById("loginForm");
+  const logoutButton = document.getElementById("logoutButton");
+
+  const setStatus = (message, type) => {
+    if (!statusEl) return;
+
+    statusEl.textContent = message;
+    statusEl.classList.remove(
+      "hidden",
+      "border-emerald-200",
+      "bg-emerald-50",
+      "text-emerald-800",
+      "border-red-200",
+      "bg-red-50",
+      "text-red-800",
+      "border-slate-200",
+      "bg-slate-50",
+      "text-slate-700"
+    );
+
+    if (type === "success") {
+      statusEl.classList.add(
+        "border-emerald-200",
+        "bg-emerald-50",
+        "text-emerald-800"
+      );
+      return;
+    }
+
+    if (type === "error") {
+      statusEl.classList.add("border-red-200", "bg-red-50", "text-red-800");
+      return;
+    }
+
+    statusEl.classList.add("border-slate-200", "bg-slate-50", "text-slate-700");
+  };
+
+  const readJsonOrText = async (res) => {
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      try {
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+    try {
+      const text = await res.text();
+      return text.length > 0 ? text : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const postJson = async (url, body) => {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+    const data = await readJsonOrText(res);
+
+    if (!res.ok) {
+      const details =
+        data && typeof data === "object" && data.details
+          ? ` (${
+              Array.isArray(data.details)
+                ? data.details.join(", ")
+                : String(data.details)
+            })`
+          : "";
+      throw new Error(`HTTP ${res.status} ${res.statusText}${details}`);
+    }
+
+    return data;
+  };
+
+  const isNonEmpty = (value) =>
+    typeof value === "string" && value.trim().length > 0;
+
+  const handleRegister = async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("registerEmail")?.value;
+    const displayName = document.getElementById("registerDisplayName")?.value;
+    const password = document.getElementById("registerPassword")?.value;
+
+    if (!isNonEmpty(email) || !email.includes("@")) {
+      setStatus("Email invalide.", "error");
+      return;
+    }
+    if (!isNonEmpty(displayName)) {
+      setStatus("Nom d'affichage requis.", "error");
+      return;
+    }
+    if (!isNonEmpty(password)) {
+      setStatus("Mot de passe requis.", "error");
+      return;
+    }
+
+    setStatus("Création du compte…", "info");
+
+    try {
+      await postJson("/api/auth/register", {
+        email: email.trim(),
+        displayName: displayName.trim(),
+        password,
+      });
+      setStatus("Compte créé.", "success");
+    } catch (err) {
+      setStatus(`Erreur register: ${err?.message || "inconnue"}`, "error");
+    }
+  };
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail")?.value;
+    const password = document.getElementById("loginPassword")?.value;
+
+    if (!isNonEmpty(email) || !email.includes("@")) {
+      setStatus("Email invalide.", "error");
+      return;
+    }
+    if (!isNonEmpty(password)) {
+      setStatus("Mot de passe requis.", "error");
+      return;
+    }
+
+    setStatus("Connexion…", "info");
+
+    try {
+      await postJson("/api/auth/login", {
+        email: email.trim(),
+        password,
+      });
+      setStatus("Connecté.", "success");
+    } catch (err) {
+      setStatus(`Erreur login: ${err?.message || "inconnue"}`, "error");
+    }
+  };
+
+  const handleLogout = async () => {
+    setStatus("Déconnexion…", "info");
+
+    try {
+      await postJson("/api/auth/logout");
+      setStatus("Déconnecté.", "success");
+    } catch (err) {
+      setStatus(`Erreur logout: ${err?.message || "inconnue"}`, "error");
+    }
+  };
+
+  if (registerForm) {
+    registerForm.addEventListener("submit", handleRegister);
+  }
+  if (loginForm) {
+    loginForm.addEventListener("submit", handleLogin);
+  }
+  if (logoutButton) {
+    logoutButton.addEventListener("click", handleLogout);
+  }
+})();
