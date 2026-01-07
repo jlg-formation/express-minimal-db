@@ -6,8 +6,6 @@
 
 ## 1. 🧱 Backend (socle API)
 
-- [x] `B07` 🟡 Définir un format d’erreur JSON minimal et cohérent (ex: `{ "error": "CODE" }`) + quand l’utiliser (400/401/403/404/500)
-- [ ] `B08` 🟡 Trancher et appliquer la politique “DELETE id inexistant” (204 silencieux vs 404) et l’aligner sur le reste
 - [ ] `B09` 🟡 Documenter les routes `users` (endpoints + exemples de réponses) dans le `README.md`
 
 ---
