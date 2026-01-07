@@ -8,6 +8,7 @@ import { createSession, deleteSession } from "../auth/sessionStore.js";
 import { SESSION_COOKIE_NAME } from "../auth/constants.js";
 import { getSessionCookieOptions } from "../auth/sessionCookie.js";
 import { getCookie } from "../utils/cookies.js";
+import { sendError } from "../utils/apiError.js";
 
 export const auth = () => {
   const app = Router();
@@ -71,16 +72,14 @@ export const auth = () => {
   app.post("/register", json(), async (req, res) => {
     const validation = validateRegisterBody(req.body as unknown);
     if (!validation.ok) {
-      res
-        .status(400)
-        .json({ error: "VALIDATION_ERROR", details: validation.errors });
+      sendError(res, 400, "VALIDATION_ERROR", validation.errors);
       return;
     }
 
     try {
       const result = await createUserAccount(validation.value);
       if (!result.ok) {
-        res.status(409).json({ error: result.error });
+        sendError(res, 409, result.error);
         return;
       }
 
@@ -90,7 +89,7 @@ export const auth = () => {
         displayName: result.account.displayName,
       });
     } catch {
-      res.status(500).json({ error: "INTERNAL_ERROR" });
+      sendError(res, 500, "INTERNAL_ERROR");
     }
   });
 
@@ -139,22 +138,20 @@ export const auth = () => {
   app.post("/login", json(), async (req, res) => {
     const validation = validateLoginBody(req.body as unknown);
     if (!validation.ok) {
-      res
-        .status(400)
-        .json({ error: "VALIDATION_ERROR", details: validation.errors });
+      sendError(res, 400, "VALIDATION_ERROR", validation.errors);
       return;
     }
 
     try {
       const account = getUserAccountByEmail(validation.value.email);
       if (!account) {
-        res.status(401).json({ error: "INVALID_CREDENTIALS" });
+        sendError(res, 401, "INVALID_CREDENTIALS");
         return;
       }
 
       const ok = await verifyPassword(validation.value.password, account);
       if (!ok) {
-        res.status(401).json({ error: "INVALID_CREDENTIALS" });
+        sendError(res, 401, "INVALID_CREDENTIALS");
         return;
       }
 
@@ -180,7 +177,7 @@ export const auth = () => {
         displayName: account.displayName,
       });
     } catch {
-      res.status(500).json({ error: "INTERNAL_ERROR" });
+      sendError(res, 500, "INTERNAL_ERROR");
     }
   });
 
@@ -194,7 +191,7 @@ export const auth = () => {
       res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       res.status(204).end();
     } catch {
-      res.status(500).json({ error: "INTERNAL_ERROR" });
+      sendError(res, 500, "INTERNAL_ERROR");
     }
   });
 

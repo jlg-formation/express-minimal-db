@@ -2,6 +2,7 @@ import { json, Router } from "express";
 import { randomUUID } from "node:crypto";
 import { New } from "../types/New.js";
 import { ResourceItem } from "../types/ResourceItem.js";
+import { sendError } from "../utils/apiError.js";
 
 export type ValidateNew<T extends ResourceItem> = (
   body: unknown
@@ -22,7 +23,7 @@ export const RAMResource = <T extends ResourceItem>(
     const id = req.params.id;
     const item = storage.find((r) => r.id === id);
     if (item === undefined) {
-      res.status(404).end();
+      sendError(res, 404, "NOT_FOUND");
       return;
     }
     res.json(item);
@@ -35,9 +36,7 @@ export const RAMResource = <T extends ResourceItem>(
     if (options?.validateNew) {
       const result = options.validateNew(req.body as unknown);
       if (!result.ok) {
-        res
-          .status(400)
-          .json({ error: "VALIDATION_ERROR", details: result.errors });
+        sendError(res, 400, "VALIDATION_ERROR", result.errors);
         return;
       }
       newItem = result.value;

@@ -4,6 +4,7 @@ import { SESSION_COOKIE_NAME } from "../auth/constants.js";
 import { getSessionCookieOptions } from "../auth/sessionCookie.js";
 import { getUserAccountById } from "../auth/userStore.js";
 import { getCookie } from "../utils/cookies.js";
+import { sendError } from "../utils/apiError.js";
 
 type RequireAuthOptions = {
   /** If true, clears the `sid` cookie when it is invalid/expired. */
@@ -21,7 +22,7 @@ export const requireAuth = (
       if (clearCookieOnFail) {
         res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
-      res.status(401).json({ error: "UNAUTHENTICATED" });
+      sendError(res, 401, "UNAUTHENTICATED");
       return;
     }
 
@@ -30,7 +31,7 @@ export const requireAuth = (
       if (clearCookieOnFail) {
         res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
-      res.status(401).json({ error: "UNAUTHENTICATED" });
+      sendError(res, 401, "UNAUTHENTICATED");
       return;
     }
 
@@ -40,7 +41,7 @@ export const requireAuth = (
       if (clearCookieOnFail) {
         res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }
-      res.status(401).json({ error: "UNAUTHENTICATED" });
+      sendError(res, 401, "UNAUTHENTICATED");
       return;
     }
 
