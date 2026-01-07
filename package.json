@@ -9,6 +9,7 @@
     "test:integration": "vitest run tests/integration --exclude tests/integration/mariadb.*",
     "test:integration:mariadb": "npm run startdb && npm run initdb && cross-env STORAGE_MODE=MARIADB NODE_ENV=test vitest run tests/integration/mariadb.api.test.ts",
     "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "dev": "tsx watch src/server.ts",
     "initdb": "tsx src/scripts/initdb.ts",
     "startdb": "tsx src/scripts/startdb.ts",
