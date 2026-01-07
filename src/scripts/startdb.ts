@@ -1,6 +1,7 @@
 import { createServer } from "node:net";
 import { spawnSync } from "node:child_process";
 import * as mariadb from "mariadb";
+import { loadEnv } from "../config/env.js";
 import { readMariaDbConfig } from "../config/db.js";
 
 const CONTAINER_NAME = "express-minimal-db-mariadb";
@@ -115,6 +116,8 @@ const fail = (message: string, hint?: string) => {
 };
 
 const main = async () => {
+  loadEnv();
+
   const config = readMariaDbConfig();
 
   if (!isLocalhost(config.host)) {

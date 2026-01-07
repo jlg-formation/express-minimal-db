@@ -25,7 +25,7 @@
 ## 3. 🗄️ Stockage (RAM / MariaDB)
 
 - [x] `S01` 🔴 Définir un “mode de stockage” configurable (ex: `STORAGE_MODE=RAM|MARIADB`)
-- [ ] `S02` 🔴 Implémenter `resource(..., { type: "MariaDB" })` dans le router de ressource (actuellement non implémenté)
+- [x] `S02` 🔴 Implémenter `resource(..., { type: "MariaDB" })` dans le router de ressource (actuellement non implémenté)
 - [ ] `S03` 🔴 Concevoir le schéma MariaDB minimal : tables `users` et `sessions`, `articles`.
 - [ ] `S04` 🔴 Ajouter une stratégie d’initialisation BDD (SQL d’amorçage ou migration minimale au démarrage)
 - [ ] `S05` 🟡 Centraliser la config BDD via variables d’environnement (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, etc.)
@@ -33,6 +33,7 @@
 - [ ] `S07` 🟡 Faire un script `npm run initdb` qui initialise la base de donnee MariaDB avec les tables `users`, `sessions`, et `articles`
 - [ ] `S08` 🟡 Faire un script `npm run startdb` qui demarre un docker avec une base MariaDB. Gestion d'erreur ergonomique.
 - [ ] `S09` 🟡 Quand le serveur express est demarre, afficher un message de log qui dit si il utilise la RAM ou MariaDB.
+- [ ] `S10` 🔴 Gerer le fichier .env : utiliser les variables d'environnement qu'il definit.
 
 ---
 

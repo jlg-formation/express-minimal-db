@@ -1,4 +1,5 @@
 import * as mariadb from "mariadb";
+import { loadEnv } from "../config/env.js";
 import { getMariaDbPool, readMariaDbConfig } from "../config/db.js";
 
 const isSafeDbIdentifier = (value: string): boolean => {
@@ -6,6 +7,8 @@ const isSafeDbIdentifier = (value: string): boolean => {
 };
 
 const main = async () => {
+  loadEnv();
+
   const config = readMariaDbConfig();
 
   if (!isSafeDbIdentifier(config.database)) {

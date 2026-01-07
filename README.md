@@ -33,6 +33,8 @@ Les variables suivantes sont supportees (voir `.env.example`). Les valeurs par d
 | DB_PASSWORD    | Mot de passe MariaDB.                                                                                  | changeme           |
 | DB_NAME        | Nom de la base MariaDB.                                                                                | express_minimal_db |
 
+Le serveur (`npm run dev` / `npm run preview`) ainsi que les scripts CLI (`npm run initdb`, `npm run startdb`) chargent automatiquement le fichier `.env` s'il est present a la racine du projet. Si le fichier est absent, les valeurs par defaut documentees ci-dessus sont utilisees.
+
 ## Lancements cibles
 
 ### Mode RAM (fonctionnel)
