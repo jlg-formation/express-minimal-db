@@ -6,6 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
+    "initdb": "tsx src/scripts/initdb.ts",
+    "startdb": "tsx src/scripts/startdb.ts",
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "preview": "node dist/server.js"
@@ -25,6 +27,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "mariadb": "^3.4.5"
   }
 }

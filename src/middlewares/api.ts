@@ -12,18 +12,13 @@ export const api = () => {
   app.use(health());
 
   const storageMode = readStorageMode();
-  if (storageMode === "MARIADB") {
-    throw new Error(
-      "STORAGE_MODE=MARIADB est sélectionné, mais le stockage MariaDB n'est pas encore implémenté (voir TODO S02)."
-    );
-  }
 
   app.use("/auth", auth());
 
   const articleResource = resource<Article>(
     "Article",
     {
-      type: "RAM",
+      type: storageMode === "MARIADB" ? "MariaDB" : "RAM",
     },
     {
       validateNew: validateNewArticle,

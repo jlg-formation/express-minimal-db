@@ -1,5 +1,6 @@
 import { ResourceItem } from "../types/ResourceItem.js";
 import { RAMResource, type ValidateNew } from "./RAMResource.js";
+import { MariaDBResource } from "./MariaDBResource.js";
 
 export type ResourceOptions<T extends ResourceItem> =
   | { type: "RAM" }
@@ -18,5 +19,8 @@ export const resource = <T extends ResourceItem>(
   if (options.type === "RAM") {
     return RAMResource<T>(name, { validateNew: config.validateNew });
   }
-  throw new Error("Resource type not implemented.");
+  if (options.type === "MariaDB") {
+    return MariaDBResource<T>(name, { validateNew: config.validateNew });
+  }
+  throw new Error(`Resource type not implemented: ${options.type}`);
 };
