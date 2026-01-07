@@ -113,4 +113,4 @@ Fichiers typiquement concernés (à adapter à ton implémentation) :
 
 ## Notes
 
-- Cette tâche prépare le terrain pour `A06` (protéger `GET /api/users`). Dans `A05`, tu peux ajouter un exemple d’usage dans un commentaire ou une petite démonstration locale, mais évite de changer le routing de prod si ce n’est pas demandé.
+- Cette tâche prépare le terrain pour protéger des ressources réellement exposées (ex: `GET /api/articles`). Éviter de changer le routing de prod si ce n’est pas demandé.

@@ -11,7 +11,7 @@ Mettre à jour le frontend statique pour que tous les appels `fetch` vers l’AP
 Le but est que :
 
 - après `register` puis `login`, le cookie de session soit bien stocké par le navigateur,
-- les requêtes suivantes (ex: `GET /api/users`) incluent automatiquement ce cookie,
+- les requêtes suivantes (ex: `GET /api/articles`) incluent automatiquement ce cookie,
 - `logout` invalide la session côté serveur et le cookie côté client (via réponse serveur).
 
 ## Format de sortie
@@ -43,18 +43,18 @@ Fichiers probables à lire avant modification :
 
 ## Étapes recommandées
 
-1. Repérer tous les appels `fetch` existants dans `public/app.js` (register/login/logout/users).
+1. Repérer tous les appels `fetch` existants dans `public/app.js` (register/login/logout/articles).
 2. Introduire une petite fonction utilitaire locale (ou un wrapper) pour éviter d’oublier `credentials: "include"` :
    - ex: `apiFetch(path, options)` qui fait `fetch(path, { ...options, credentials: "include" })`.
 3. S’assurer que les headers et body restent corrects (souvent `Content-Type: application/json` sur POST).
-4. Vérifier que `credentials: "include"` est présent aussi pour les requêtes `GET` (ex: `GET /api/users`).
+4. Vérifier que `credentials: "include"` est présent aussi pour les requêtes `GET` (ex: `GET /api/articles`).
 5. Tester manuellement le workflow dans le navigateur.
 
 ## Critères de validation
 
 - [ ] Après `POST /api/auth/login`, le navigateur reçoit un `Set-Cookie` et le conserve (visible dans DevTools → Application/Storage → Cookies, sans accéder au cookie via JS).
-- [ ] `GET /api/users` fonctionne uniquement après login, et échoue (401/403 selon backend) sans login.
-- [ ] Après `POST /api/auth/logout`, un nouvel appel `GET /api/users` échoue (cookie supprimé / session invalide).
+- [ ] `GET /api/articles` fonctionne uniquement après login, et échoue (401/403 selon backend) sans login.
+- [ ] Après `POST /api/auth/logout`, un nouvel appel `GET /api/articles` échoue (cookie supprimé / session invalide).
 - [ ] Aucun appel API du frontend ne dépend de `document.cookie`.
 - [ ] Tous les `fetch` liés à l’auth et aux ressources utilisent `credentials: "include"`.
 

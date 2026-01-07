@@ -73,7 +73,8 @@ Tu disposes des éléments suivants:
    - Adapter `auth.ts` et `requireAuth.ts` pour importer les alias (sélectionnée), sans changer leur logique interne.
 5. Tests manuels:
    - Mode RAM: vérifier que l’existant fonctionne toujours.
-   - Mode MariaDB: `npm run startdb` → `npm run initdb` → `.env` avec `STORAGE_MODE=MARIADB`, puis workflow register/login/logout + accès `GET /api/users`.
+
+- Mode MariaDB: `npm run startdb` → `npm run initdb` → `.env` avec `STORAGE_MODE=MARIADB`, puis workflow register/login/logout + accès à une ressource protégée (ex: `GET /api/articles`).
 
 # Cas limites
 
@@ -86,7 +87,7 @@ Tu disposes des éléments suivants:
 # Critères de validation
 
 - Parité comportementale:
-  - Les endpoints `register`, `login`, `logout`, `GET /api/users` se comportent à l’identique en RAM et MariaDB (statuts, payloads, erreurs).
+  - Les endpoints `register`, `login`, `logout` (et la protection des ressources comme `GET /api/articles`) se comportent à l’identique en RAM et MariaDB (statuts, payloads, erreurs).
 - Stockage MariaDB effectif:
   - `users` et `sessions` sont effectivement peuplés (INSERT) et lus (SELECT) quand `STORAGE_MODE=MARIADB`.
 - Sécurité:

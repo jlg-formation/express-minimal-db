@@ -91,7 +91,7 @@ Côté UI, rester tolérant (rendu défensif) : si certains champs sont manquant
    - après un `login` réussi : charger et afficher la liste des articles
    - après un `logout` réussi : vider la liste + afficher le message « non connecté »
 
-5. Au chargement de page : reprendre le comportement “optionnel” existant (déjà présent pour `/api/users`) :
+5. Au chargement de page : reprendre le comportement “optionnel” existant (déjà présent pour une ressource protégée) :
 
    - tenter `GET /api/articles` au chargement et, si `200`, basculer `isAuthenticated=true` et afficher la liste
    - si `401`/`403`, ne rien faire (rester en mode non connecté)

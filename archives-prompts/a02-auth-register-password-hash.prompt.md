@@ -27,7 +27,7 @@ Le frontend appelle déjà cette route avec `{ email, displayName, password }`.
 # Contexte technique
 
 - L’API est montée sur `/api` dans [src/server.ts](src/server.ts) via [src/middlewares/api.ts](src/middlewares/api.ts).
-- Actuellement, seule la ressource `/api/users` existe (RAM) via [src/middlewares/resource.ts](src/middlewares/resource.ts) et [src/middlewares/RAMResource.ts](src/middlewares/RAMResource.ts).
+- Note (archive) : l’API ne doit pas exposer de liste d’utilisateurs (aucun endpoint de type `GET /api/users`).
 - Le frontend envoie déjà les requêtes suivantes :
   - `POST /api/auth/register` avec `{ email, displayName, password }`
   - (plus tard) `POST /api/auth/login`, `POST /api/auth/logout`

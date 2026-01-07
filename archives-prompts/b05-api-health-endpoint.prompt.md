@@ -28,7 +28,8 @@ L’endpoint doit être stable, lisible, et facile à vérifier manuellement.
 
 - Le serveur expose un router API monté sur `/api` dans [src/server.ts](src/server.ts).
 - Les routes API sont définies dans [src/middlewares/api.ts](src/middlewares/api.ts).
-- Le projet vise à supporter un mode `RAM` et un mode `MariaDB` (voir AGENTS.md), mais actuellement `/api/users` utilise la ressource RAM.
+- Le projet vise à supporter un mode `RAM` et un mode `MariaDB` (voir AGENTS.md).
+- Note (archive) : aucune route de type `GET /api/users` ne doit exister ; la ressource protégée exposée par l’API est `articles`.
 
 # Spécification
 
