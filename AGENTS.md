@@ -1,3 +1,5 @@
+# Exemple de serveur express minimal
+
 Ce projet a pour objectif de fournir un exemple minimal et pédagogique d’application réalisée uniquement avec Express (et non avec NestJS).
 
 Il doit mettre en œuvre les éléments suivants :
@@ -11,3 +13,7 @@ Le site statique doit rester volontairement simple et pragmatique, et contenir u
 La liste des utilisateurs ne doit être accessible que pour un utilisateur authentifié.
 
 Le backend doit pouvoir etre lance en mode RAM (stockage en RAM) ou en mode MariaDB (stockage en BDD MariaDB)
+
+## Contraintes
+
+- parle le francais ACADEMIQUE, pas le francais "inclusif"

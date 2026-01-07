@@ -46,7 +46,7 @@ export const RAMResource = <T extends ResourceItem>(
     }
     const item = { ...newItem, id: randomUUID() } as T;
     storage.push(item);
-    res.json(item);
+    res.status(201).json(item);
   });
 
   app.delete("/:id", (req, res) => {
