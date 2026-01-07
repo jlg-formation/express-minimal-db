@@ -2,55 +2,57 @@
 
 > 🔴 Haute | 🟡 Moyenne | 🟢 Basse
 
----
-
-## 1. 🧱 Backend (socle API)
-
-- [ ] `B09` 🟡 Documenter les routes `users` (endpoints + exemples de réponses) dans le `README.md`
+Ce fichier liste les tâches restantes pour rendre l’application réellement exploitable en production.
 
 ---
 
-## 2. 🔐 Auth (cookie + session id)
+## 1. 🧱 Fonctionnel (API “prod-ready”)
 
-- [x] `A01` 🔴 Créer un stockage de sessions (RAM) : `sessionId` → `userId` (+ date d’expiration si souhaité)
-- [x] `A02` 🔴 Implémenter `POST /api/auth/register` (création de compte) avec mot de passe hashé (pas de stockage en clair)
-- [x] `A03` 🔴 Implémenter `POST /api/auth/login` (création/rotation d’une session + cookie)
-- [x] `A04` 🔴 Implémenter `POST /api/auth/logout` (suppression session + suppression cookie)
-- [x] `A05` 🔴 Ajouter un middleware `requireAuth` basé sur le cookie (attacher l’utilisateur au `req`)
-- [x] `A06` 🔴 Protéger l’accès à la liste des utilisateurs : `GET /api/users` seulement si authentifié
-- [x] `A07` 🟡 Sécuriser les options de cookie (au minimum `httpOnly` + `sameSite`, et `secure` selon l’environnement)
+- [ ] `P01` 🔴 Rendre le chargement de `.env` optionnel (démarrage OK si le fichier est absent, sans contredire le README)
+- [ ] `P02` 🔴 Exposer `GET /api/users` et protéger l’accès via session cookie (`401 UNAUTHENTICATED` sans session)
+- [ ] `P03` 🔴 Assurer la parité RAM ↔ MariaDB (mêmes routes, mêmes statuts, mêmes erreurs, mêmes champs)
+- [ ] `P04` 🟡 Supporter `PORT` (et éventuellement `HOST`) via variables d’environnement pour l’hébergement
 
 ---
 
-## 3. 🗄️ Stockage (RAM / MariaDB)
+## 2. 🧪 Tests
 
-- [ ] `S06` 🟡 Assurer la parité de comportement entre RAM et MariaDB (mêmes routes, mêmes statuts, mêmes champs)
-- [ ] `S11` Lorsque MariaDB est utilisé, le serveur doit utiliser `users` et `sessions` pour stocker les sessions et les users.
-
----
-
-## 4. 🌐 Frontend statique (HTML + JS + Tailwind CDN)
-
-- [x] `F01` 🔴 Créer une page unique simple (ou 2 pages) : création de compte, login, logout
-- [x] `F02` 🔴 Utiliser `fetch(..., { credentials: "include" })` pour envoyer/recevoir le cookie de session
-- [x] `F03` 🔴 Afficher la liste des utilisateurs uniquement quand l’utilisateur est connecté (sinon afficher un message)
-- [ ] `F04` 🟡 Gérer proprement les erreurs (mauvais login, session expirée, etc.) côté UI
-- [ ] `F05` 🟢 Ajouter un style minimal Tailwind (sans composants supplémentaires)
-- [x] `F06` 🔴 Ajouter des onglets **Connexion** et **Inscription**. Si l’utilisateur est authentifié, masquer ces deux onglets et afficher à la place un onglet **Déconnexion**.
-- [ ] `F07` 🔴 Reprendre la logique de F03 mais aulieu d'afficher la liste des utilisateurs, afficher la liste des articles.
-- [ ] `F08` 🔴 Lorsque connecte, permettre la creation d'un article et l'effacement d'article selectionnés.
+- [ ] `T01` 🔴 Remplacer le script `npm test` factice par de vrais tests automatisés
+- [ ] `T02` 🔴 Ajouter une suite de tests API (RAM) : auth (register/login/logout), `requireAuth`, articles, health
+- [ ] `T03` 🔴 Ajouter une suite de tests d’intégration API (MariaDB) : démarrage DB + init schema + exécution tests en `STORAGE_MODE=MARIADB`
+- [ ] `T04` 🟡 Ajouter des tests E2E (Playwright) pour le workflow minimal (register → login → CRUD articles → logout)
 
 ---
 
-## 5. 🧹 Qualité / DX
+## 3. 🧹 Refactor (qualité de code)
 
-- [x] `H01` 🟡 Ajouter un fichier `.env.example` documentant le mode RAM vs MariaDB
-- [x] `H02` 🟡 Ajouter un script `npm run typecheck` (ex: `tsc -p tsconfig.json --noEmit`)
-- [ ] `H03` 🟢 Nettoyer les imports inutilisés / variables non utilisées (ex: `randomUUID` importé mais non utilisé)
+- [ ] `R01` 🟡 Isoler l’app Express dans une fabrique testable (ex: `createApp()`), afin de tester sans ouvrir de port
+- [ ] `R02` 🟡 Dédupliquer les utilitaires transverses (ex: `coerceNumber`) sans changer les comportements
+- [ ] `R03` 🟡 Centraliser les validations auth (login/register) dans `src/validators/` avec un style cohérent
+- [ ] `R04` 🟢 Nettoyer le code (imports inutilisés, variables mortes) et maintenir `npm run typecheck` au vert
 
 ---
 
-## 6. 🚀 Documentation
+## 4. 🔒 Sécurité
 
-- [ ] `D01` 🔴 Ajouter un `README.md` expliquant : lancement en RAM, lancement en MariaDB, variables d’env, endpoints auth
-- [ ] `D02` 🟡 Documenter le workflow attendu côté frontend (register → login → accès liste users → logout)
+- [ ] `S01` 🔴 Ajouter un rate-limit sur `/api/auth/login` (et éventuellement `/api/auth/register`) contre la force brute
+- [ ] `S02` 🔴 Durcir la configuration en production (refuser ou signaler fortement les valeurs dangereuses : secrets par défaut, paramètres incohérents)
+- [ ] `S03` 🟡 Ajouter des en-têtes de sécurité (`helmet` ou équivalent) avec une configuration minimale documentée
+- [ ] `S04` 🟡 Clarifier et documenter la stratégie CSRF / cookies (choix `sameSite`, contraintes HTTPS, cas cross-site)
+- [ ] `S05` 🟡 Ajouter des bornes de robustesse (limite taille JSON, erreurs non verbeuses, pas de fuite d’info interne)
+
+---
+
+## 5. 🚀 Déploiement et exploitation
+
+- [ ] `DPL01` 🔴 Définir une stratégie de déploiement reproductible (Docker OU Node natif) avec procédure de bout en bout
+- [ ] `DPL02` 🟡 Ajouter un “readiness check” en mode MariaDB (health distinct : alive vs ready, ou équivalent)
+- [ ] `DPL03` 🟡 Implémenter l’arrêt gracieux (`SIGTERM`/`SIGINT`) : fermeture HTTP + pool MariaDB
+
+---
+
+## 6. 📚 Documentation
+
+- [ ] `DOC01` 🔴 Mettre à jour le README pour refléter l’état réel (MariaDB présent) et documenter précisément `startdb`, `initdb`, `STORAGE_MODE`, endpoints `auth/users/articles/health`
+- [ ] `DOC02` 🟡 Ajouter une section “Exploitation” (variables production, rotation secrets, diagnostic, logs)
+- [ ] `DOC03` 🟡 Ajouter une checklist de release (typecheck, tests, scénarios manuels si E2E absent, cookie/HTTPS)
