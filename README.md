@@ -24,6 +24,8 @@ Les variables suivantes sont supportees (voir `.env.example`). Les valeurs par d
 
 | Nom            | Description                                                                                            | Valeur par defaut  |
 | -------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
+| PORT           | Port d’ecoute HTTP du serveur.                                                                         | 3000               |
+| HOST           | Interface d’ecoute (optionnel). Si non defini, Express ecoute sur toutes les interfaces.               | (non defini)       |
 | STORAGE_MODE   | Selection du backend de stockage (`RAM` ou `MARIADB`). Seul `RAM` est operationnel dans l etat actuel. | RAM                |
 | SESSION_TTL_MS | Duree de vie des sessions en millisecondes (7 jours par defaut).                                       | 604800000          |
 | NODE_ENV       | Contexte d execution (`development` ou `production`). Determine notamment l option `secure` du cookie. | development        |
@@ -34,6 +36,12 @@ Les variables suivantes sont supportees (voir `.env.example`). Les valeurs par d
 | DB_NAME        | Nom de la base MariaDB.                                                                                | express_minimal_db |
 
 Le serveur (`npm run dev` / `npm run preview`) ainsi que les scripts CLI (`npm run initdb`, `npm run startdb`) chargent automatiquement le fichier `.env` s'il est present a la racine du projet. Si le fichier est absent, les valeurs par defaut documentees ci-dessus sont utilisees.
+
+### Exemples (surcharge du port / host)
+
+- Bash / Linux / macOS : `PORT=8080 npm run dev`
+- PowerShell : `$env:PORT=8080; npm run dev`
+- PowerShell (host + port) : `$env:HOST="127.0.0.1"; $env:PORT=8080; npm run dev`
 
 ## Lancements cibles
 

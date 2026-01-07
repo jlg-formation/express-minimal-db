@@ -3,13 +3,14 @@ import { log } from "./middlewares/log.js";
 import { api } from "./middlewares/api.js";
 import { loadEnv } from "./config/env.js";
 import { readStorageMode } from "./config/storageMode.js";
+import { readServerConfig } from "./config/server.js";
 
-const port = 3000;
 const publicDir = "./public";
 const app = express();
 
 loadEnv();
 
+const serverConfig = readServerConfig();
 const storageMode = readStorageMode();
 
 app.use(log());
@@ -22,8 +23,16 @@ app.get("/hello", (req, res) => {
 
 app.use(express.static(publicDir));
 
-app.listen(port, () => {
-  console.log(
-    `Serveur démarré sur le port ${port} (stockage : ${storageMode})`
-  );
-});
+if (serverConfig.host) {
+  app.listen(serverConfig.port, serverConfig.host, () => {
+    console.log(
+      `Serveur démarré sur ${serverConfig.host}:${serverConfig.port} (stockage : ${storageMode})`
+    );
+  });
+} else {
+  app.listen(serverConfig.port, () => {
+    console.log(
+      `Serveur démarré sur le port ${serverConfig.port} (stockage : ${storageMode})`
+    );
+  });
+}
