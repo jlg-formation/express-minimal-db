@@ -26,29 +26,41 @@ import {
   deleteSession as deleteSessionDB,
 } from "./sessionStore.db.js";
 
-const mode = readStorageMode();
-const useDb = mode === "MARIADB";
+const useDb = () => readStorageMode() === "MARIADB";
 
-export const createUserAccount = useDb
-  ? createUserAccountDB
-  : createUserAccountRAM;
+export const createUserAccount = (input: {
+  email: string;
+  displayName: string;
+  password: string;
+}) => (useDb() ? createUserAccountDB(input) : createUserAccountRAM(input));
 
 export const getUserAccountByEmail = (email: string) =>
-  useDb
+  useDb()
     ? getUserAccountByEmailDB(email)
     : Promise.resolve(getUserAccountByEmailRAM(email));
 
 export const getUserAccountById = (id: string) =>
-  useDb ? getUserAccountByIdDB(id) : Promise.resolve(getUserAccountByIdRAM(id));
+  useDb()
+    ? getUserAccountByIdDB(id)
+    : Promise.resolve(getUserAccountByIdRAM(id));
 
-export const verifyPassword = useDb ? verifyPasswordDB : verifyPasswordRAM;
+export const verifyPassword = (
+  password: string,
+  account: { passwordSalt: string; passwordHash: string }
+) =>
+  useDb()
+    ? verifyPasswordDB(password, account)
+    : verifyPasswordRAM(password, account);
 
-export const createSession = useDb ? createSessionDB : createSessionRAM;
+export const createSession = (userId: string, options?: { ttlMs?: number }) =>
+  useDb()
+    ? createSessionDB(userId, options)
+    : createSessionRAM(userId, options);
 
 export const getSession = (sessionId: string) =>
-  useDb ? getSessionDB(sessionId) : Promise.resolve(getSessionRAM(sessionId));
+  useDb() ? getSessionDB(sessionId) : Promise.resolve(getSessionRAM(sessionId));
 
 export const deleteSession = (sessionId: string) =>
-  useDb
+  useDb()
     ? deleteSessionDB(sessionId)
     : Promise.resolve(deleteSessionRAM(sessionId));
