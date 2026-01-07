@@ -62,7 +62,7 @@ Ce document définit les statuts HTTP attendus pour les routes actuellement expo
 
 - `DELETE /api/articles/:id`
   - Succès → `204`
-  - Politique actuelle si l’ID est inexistant : `204` silencieux (ce choix est à traiter dans B08 si nécessaire).
+  - Si l’ID est inexistant : `204` silencieux (choix retenu : suppression idempotente).
 
 ### Route utilitaire
 
