@@ -11,7 +11,7 @@ Ce fichier liste les tâches restantes pour rendre l’application réellement e
 - [x] `P01` 🔴 Rendre le chargement de `.env` optionnel (démarrage OK si le fichier est absent, sans contredire le README)
 - [x] `P02` 🔴 Ne pas exposer la liste des utilisateurs (ne pas implémenter `GET /api/users` ; ne jamais renvoyer l’ensemble des comptes via l’API)
 - [x] `P03` 🔴 Assurer la parité RAM ↔ MariaDB (mêmes routes, mêmes statuts, mêmes erreurs, mêmes champs)
-- [ ] `P04` 🟡 Supporter `PORT` (et éventuellement `HOST`) via variables d’environnement pour l’hébergement
+- [x] `P04` 🟡 Supporter `PORT` (et éventuellement `HOST`) via variables d’environnement pour l’hébergement
 
 ---
 

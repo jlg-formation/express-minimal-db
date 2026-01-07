@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration --exclude tests/integration/mariadb.*",
+    "test:integration:mariadb": "npm run startdb && npm run initdb && cross-env STORAGE_MODE=MARIADB NODE_ENV=test vitest run tests/integration/mariadb.api.test.ts",
+    "test:e2e": "playwright test",
     "dev": "tsx watch src/server.ts",
     "initdb": "tsx src/scripts/initdb.ts",
     "startdb": "tsx src/scripts/startdb.ts",
@@ -21,10 +25,15 @@
     "npm": "11.7.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@types/express": "^5.0.6",
     "@types/node": "^25.0.3",
+    "@types/supertest": "^6.0.3",
+    "cross-env": "^10.1.0",
+    "supertest": "^7.2.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

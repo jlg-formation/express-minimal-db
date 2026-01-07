@@ -1,38 +1,43 @@
-import express from "express";
-import { log } from "./middlewares/log.js";
-import { api } from "./middlewares/api.js";
 import { loadEnv } from "./config/env.js";
 import { readStorageMode } from "./config/storageMode.js";
 import { readServerConfig } from "./config/server.js";
+import { createApp } from "./app.js";
+import { pathToFileURL } from "node:url";
+import type { Server } from "node:http";
 
-const publicDir = "./public";
-const app = express();
+export const startServer = (options?: {
+  port?: number;
+  host?: string;
+  enableLogger?: boolean;
+}): Server => {
+  loadEnv();
 
-loadEnv();
+  const serverConfig = readServerConfig();
+  const storageMode = readStorageMode();
 
-const serverConfig = readServerConfig();
-const storageMode = readStorageMode();
+  const port = options?.port ?? serverConfig.port;
+  const host = options?.host ?? serverConfig.host;
 
-app.use(log());
+  const app = createApp({ enableLogger: options?.enableLogger ?? true });
 
-app.use("/api", api());
+  if (host) {
+    return app.listen(port, host, () => {
+      console.log(
+        `Serveur démarré sur ${host}:${port} (stockage : ${storageMode})`
+      );
+    });
+  }
 
-app.get("/hello", (req, res) => {
-  res.send("Hello World...");
-});
-
-app.use(express.static(publicDir));
-
-if (serverConfig.host) {
-  app.listen(serverConfig.port, serverConfig.host, () => {
+  return app.listen(port, () => {
     console.log(
-      `Serveur démarré sur ${serverConfig.host}:${serverConfig.port} (stockage : ${storageMode})`
+      `Serveur démarré sur le port ${port} (stockage : ${storageMode})`
     );
   });
-} else {
-  app.listen(serverConfig.port, () => {
-    console.log(
-      `Serveur démarré sur le port ${serverConfig.port} (stockage : ${storageMode})`
-    );
-  });
+};
+
+const isEntrypoint =
+  import.meta.url === pathToFileURL(process.argv[1] ?? "").href;
+
+if (isEntrypoint) {
+  startServer();
 }
