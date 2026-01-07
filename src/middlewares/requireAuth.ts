@@ -1,8 +1,11 @@
 import type { RequestHandler } from "express";
-import { deleteSession, getSession } from "../auth/sessionStore.js";
+import {
+  deleteSession,
+  getSession,
+  getUserAccountById,
+} from "../auth/storeSelector.js";
 import { SESSION_COOKIE_NAME } from "../auth/constants.js";
 import { getSessionCookieOptions } from "../auth/sessionCookie.js";
-import { getUserAccountById } from "../auth/userStore.js";
 import { getCookie } from "../utils/cookies.js";
 import { sendError } from "../utils/apiError.js";
 
@@ -16,7 +19,7 @@ export const requireAuth = (
 ): RequestHandler => {
   const clearCookieOnFail = options.clearCookieOnFail ?? true;
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const sid = getCookie(req.headers.cookie, SESSION_COOKIE_NAME);
     if (!sid) {
       if (clearCookieOnFail) {
@@ -26,7 +29,7 @@ export const requireAuth = (
       return;
     }
 
-    const session = getSession(sid);
+    const session = await getSession(sid);
     if (!session) {
       if (clearCookieOnFail) {
         res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
@@ -35,9 +38,9 @@ export const requireAuth = (
       return;
     }
 
-    const account = getUserAccountById(session.userId);
+    const account = await getUserAccountById(session.userId);
     if (!account) {
-      deleteSession(sid);
+      await deleteSession(sid);
       if (clearCookieOnFail) {
         res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
       }

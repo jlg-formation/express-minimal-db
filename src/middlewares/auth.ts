@@ -3,8 +3,9 @@ import {
   createUserAccount,
   getUserAccountByEmail,
   verifyPassword,
-} from "../auth/userStore.js";
-import { createSession, deleteSession } from "../auth/sessionStore.js";
+  createSession,
+  deleteSession,
+} from "../auth/storeSelector.js";
 import { SESSION_COOKIE_NAME } from "../auth/constants.js";
 import { getSessionCookieOptions } from "../auth/sessionCookie.js";
 import { getCookie } from "../utils/cookies.js";
@@ -143,7 +144,7 @@ export const auth = () => {
     }
 
     try {
-      const account = getUserAccountByEmail(validation.value.email);
+      const account = await getUserAccountByEmail(validation.value.email);
       if (!account) {
         sendError(res, 401, "INVALID_CREDENTIALS");
         return;
@@ -157,7 +158,7 @@ export const auth = () => {
 
       const existingSid = getCookie(req.headers.cookie, SESSION_COOKIE_NAME);
       if (existingSid) {
-        deleteSession(existingSid);
+        await deleteSession(existingSid);
       }
 
       const session = createSession(account.id);
