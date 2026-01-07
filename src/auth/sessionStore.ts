@@ -28,7 +28,7 @@ const sessions = new Map<string, Session>();
 export const createSession = (
   userId: string,
   options: CreateSessionOptions = {}
-): Session => {
+): Promise<Session> => {
   const sessionId = randomUUID();
 
   const ttlMs = options.ttlMs ?? readDefaultTtlMs();
@@ -37,7 +37,7 @@ export const createSession = (
 
   const session: Session = { sessionId, userId, expiresAt };
   sessions.set(sessionId, session);
-  return session;
+  return Promise.resolve(session);
 };
 
 export const getSession = (sessionId: string): Session | null => {

@@ -122,34 +122,19 @@ export const MariaDBResource = <T extends ResourceItem>(
 
     try {
       const id = randomUUID();
-      const anyItem = newItem as unknown as Record<string, unknown>;
-
-      const nameValue = anyItem.name;
-      const priceValue = anyItem.price;
-      const qtyValue = anyItem.qty;
-
-      if (typeof nameValue !== "string") {
-        sendError(res, 400, "VALIDATION_ERROR", ["name must be a string"]);
-        return;
-      }
-
-      const safePrice = coerceNumber(priceValue);
-      const safeQty = coerceNumber(qtyValue);
-      if (safePrice === null || safeQty === null) {
-        sendError(res, 400, "VALIDATION_ERROR", ["price/qty must be numbers"]);
-        return;
-      }
-
       await pool.query(
         `INSERT INTO ${tableName} (id, name, price, qty) VALUES (?, ?, ?, ?)`,
-        [id, nameValue, safePrice, safeQty]
+        [
+          id,
+          (newItem as unknown as Article).name,
+          (newItem as unknown as Article).price,
+          (newItem as unknown as Article).qty,
+        ]
       );
 
       res.status(201).json({
         ...(newItem as object),
         id,
-        price: safePrice,
-        qty: safeQty,
       });
     } catch {
       sendError(res, 500, "INTERNAL_ERROR");

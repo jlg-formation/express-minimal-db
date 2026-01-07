@@ -40,7 +40,7 @@ const coerceNumber = (value: unknown): number | null => {
 export const createSession = (
   userId: string,
   options: CreateSessionOptions = {}
-): Session => {
+): Promise<Session> => {
   const pool = getMariaDbPool();
   const sessionId = randomUUID();
 
@@ -50,14 +50,12 @@ export const createSession = (
 
   const session: Session = { sessionId, userId, expiresAt };
 
-  // INSERT asynchrone, mais l'appel retourne tout de suite comme en RAM.
-  // Les middlewares n'attendent pas la persistance pour poser le cookie.
-  void pool.query(
-    "INSERT INTO sessions (sessionId, userId, expiresAt) VALUES (?, ?, ?)",
-    [sessionId, userId, expiresAt ?? null]
-  );
-
-  return session;
+  return pool
+    .query(
+      "INSERT INTO sessions (sessionId, userId, expiresAt) VALUES (?, ?, ?)",
+      [sessionId, userId, expiresAt ?? null]
+    )
+    .then(() => session);
 };
 
 export const getSession = async (

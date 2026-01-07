@@ -161,7 +161,7 @@ export const auth = () => {
         await deleteSession(existingSid);
       }
 
-      const session = createSession(account.id);
+      const session = await createSession(account.id);
       const maxAge =
         session.expiresAt !== undefined
           ? Math.max(0, session.expiresAt - Date.now())
@@ -182,11 +182,11 @@ export const auth = () => {
     }
   });
 
-  app.post("/logout", (req, res) => {
+  app.post("/logout", async (req, res) => {
     try {
       const sid = getCookie(req.headers.cookie, SESSION_COOKIE_NAME);
       if (sid) {
-        deleteSession(sid);
+        await deleteSession(sid);
       }
 
       res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
